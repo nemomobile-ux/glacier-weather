@@ -18,6 +18,7 @@ add_library(${PROJECT} SHARED ${SRC} ${HEADERS} ${PUBLIC_HEADERS})
 
 target_link_libraries(${PROJECT}
     Qt6::Core
+    Qt6::Network
     Qt6::Sql
     Qt6::Positioning)
 

@@ -10,7 +10,7 @@ target_link_libraries(weatherdaemon
         Qt6::Core
         Qt6::Positioning
         Glacier::App
-        -lglacierweather -L../lib)
+        glacierweather)
 
 configure_file(weatcherdaemon.service.in ${CMAKE_CURRENT_BINARY_DIR}/weatcherdaemon.service @ONLY)
 

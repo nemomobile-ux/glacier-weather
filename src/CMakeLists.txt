@@ -15,8 +15,9 @@ target_link_libraries(glacier-weather
 	Qt6::Qml
 	Qt6::Quick
 	Qt6::Positioning
+	Qt6::Network
         Glacier::App
-        -lglacierweather -L../lib)
+        glacierweather)
 
 install(TARGETS glacier-weather RUNTIME
 	DESTINATION ${CMAKE_INSTALL_BINDIR})
