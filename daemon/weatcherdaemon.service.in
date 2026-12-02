@@ -1,7 +1,8 @@
 [Unit]
 Description=Glacier weatcher daemon
-Requires=dbus.socket lipstick.service
-After=dbus.socket lipstick.service
+Requires=dbus.socket
+PartOf=graphical-session.target
+After=dbus.socket graphical-session.target
 
 [Service]
 Type=oneshot
