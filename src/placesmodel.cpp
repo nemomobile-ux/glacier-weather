@@ -61,8 +61,10 @@ PlacesModel::PlacesModel(QObject* parent)
 
 
     src = QGeoPositionInfoSource::createDefaultSource(this);
-    connect(src, SIGNAL(positionUpdated(QGeoPositionInfo)), this, SLOT(positionUpdated(QGeoPositionInfo)));
-    connect(src, SIGNAL(error(QGeoPositionInfoSource::Error)), this, SLOT(positionError(QGeoPositionInfoSource::Error)));
+    if (src) {
+        connect(src, SIGNAL(positionUpdated(QGeoPositionInfo)), this, SLOT(positionUpdated(QGeoPositionInfo)));
+        connect(src, SIGNAL(error(QGeoPositionInfoSource::Error)), this, SLOT(positionError(QGeoPositionInfoSource::Error)));
+    }
 
     connect(this, &PlacesModel::searchStringChanged, this, &PlacesModel::loadPlaces);
     connect(m_weatherAPI.get(), &WeatherAPI::searchCityDataReady, this, &PlacesModel::formatListFromNameSearch);
