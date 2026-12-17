@@ -88,21 +88,21 @@ signals:
     void dataChanged();
 
 private:
-    void getWeatherByDateTime(int dateTime);
+    void getWeatherByDateTime(const QString& cityName, int dateTime);
     void getWeatherByID(int id);
     void insert();
     void update();
 
     int m_id;
     QString m_cityName;
-    int m_cityID;
-    int m_dateTime;
+    int m_cityID = 0;
+    int m_dateTime = 0;
     QString m_weatherIcon;
     QString m_weatherDescription;
-    double m_temperatureMin;
-    double m_temperatureMax;
-    double m_windSpeed;
-    double m_windGusts;
-    int m_windDirection;
+    double m_temperatureMin = 0;
+    double m_temperatureMax = 0;
+    double m_windSpeed = 0;
+    double m_windGusts = 0;
+    int m_windDirection = 0;
 };
 #endif // WEATHERDATA_H

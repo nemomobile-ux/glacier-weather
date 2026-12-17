@@ -74,8 +74,10 @@ Page {
         ]
 
         onAccepted: {
-            weatherModel.city = addTextField.text
-            settingsObject.places.insert(0, {city: addTextField.text, useGps: false})
+            if (!settingsObject.hasCity(addTextField.text)) {
+                settingsObject.places.insert(0, {city: addTextField.text, useGps: false})
+            }
+            settingsObject.selectedCity = addTextField.text
             addDialog.close()
         }
         onCanceled: {
@@ -107,7 +109,7 @@ Page {
                 }
             ]
             onClicked: {
-                settingsObject.selectedCity = city;
+                settingsObject.select(model);
                 window.pageStack.pop();
             }
 

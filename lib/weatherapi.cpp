@@ -33,8 +33,9 @@
 #include "openweatherapi.h"
 #include "dbadapter.h"
 
-#include <QJsonDocument>
+#include <QDateTime>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QSqlError>
 
@@ -136,8 +137,9 @@ QList<WeatherData> WeatherAPI::localCityWatcher(QString city)
     QSqlDatabase db = dbAdapter::instance().getDatabase();
     QSqlQuery query(db);
 
-    query.prepare("SELECT id FROM weather WHERE cityName=:City ORDER BY datetime DESC");
+    query.prepare("SELECT id FROM weather WHERE cityName=:City AND dateTime>=:Today ORDER BY dateTime LIMIT 5");
     query.bindValue(":City", city);
+    query.bindValue(":Today", QDate::currentDate().startOfDay().toSecsSinceEpoch());
 
     bool ok = query.exec();
     if (!ok) {

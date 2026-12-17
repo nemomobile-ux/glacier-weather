@@ -120,13 +120,13 @@ void OpenWeatherAPI::handleForecastNetworkData(QNetworkReply* networkReply, QStr
         }
 
         for (int i = 0; i < ja.count(); i++) {
-            WeatherData* forecastEntry = new WeatherData(0);
+            WeatherData forecastEntry(0);
 
             QJsonObject subtree = ja.at(i).toObject();
             subtree.insert("cityID", forecastCityId);
             subtree.insert("cityName", forecastCityName);
 
-            forecastEntry->setData(subtree);
+            forecastEntry.setData(subtree);
         }
 
         emit weatherChanged();

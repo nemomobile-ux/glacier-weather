@@ -65,34 +65,35 @@ ApplicationWindow{
         id: mainPage
     }
 
+    // Without a selected city, the city of the current position
+    function loadCity() {
+        weatherModel.city = settings.selectedCity
+        if (settings.selectedCity === "") {
+            placesModel.searchByLocation()
+        }
+    }
+
     PlacesModel {
         id: placesModel
-        onGeoCityReady: {
-            weatherModel.city = city
-        }
-
-        Component.onCompleted: {
-            if(settings.selectedCity != "") {
-                weatherModel.city = settings.selectedCity
-            } else {
-                if(placesModel.rowCount() > 0) {
-                    weatherModel.city = placesModel.get(0).cityName
-                } else {
-                    placesModel.searchByLocation();
-                }
+        onGeoCityReady: (city) => {
+            if (settings.selectedCity === "") {
+                weatherModel.city = city
             }
         }
     }
-    
+
     WeatherModel{
         id: weatherModel
-        onCityNotFound: settings.removeCity(weatherModel.city)
+        onCityNotFound: (city) => settings.removeCity(city)
     }
 
     WeatherSettings {
         id: settings;
+        onSettingsReadyChanged: loadCity()
         onSelectedCityChanged: {
-            weatherModel.city = settings.selectedCity
+            if (settingsReady) {
+                loadCity()
+            }
         }
     }
 }

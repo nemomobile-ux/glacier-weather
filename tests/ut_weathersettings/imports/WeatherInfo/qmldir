@@ -1,0 +1,3 @@
+module WeatherInfo
+Settings 1.0 Settings.qml
+singleton Stored 1.0 Stored.qml
