@@ -90,13 +90,13 @@ void WeatherData::setData(QJsonObject forecast)
     QString weatherIcon = forecast.value("weather").toArray().at(0).toObject().value("icon").toString();
     QString weatherDescription = forecast.value("weather").toArray().at(0).toObject().value("description").toString();
     double temperatureMin = forecast.value("temp").toObject().value("min").toDouble();
-    double temperatureMax = forecast.value("temp").toObject().value("min").toDouble();
+    double temperatureMax = forecast.value("temp").toObject().value("max").toDouble();
     double windSpeed = forecast.value("speed").toDouble();
-    double windGusts = forecast.value("gusts").toDouble();
+    double windGusts = forecast.value("gust").toDouble();
     int windDirection = forecast.value("deg").toInt();
 
     if (m_id == 0) {
-        getWeatherByDateTime(dateTime);
+        getWeatherByDateTime(cityName, dateTime);
     }
 
     if (m_cityName != cityName || m_cityID != cityID || m_dateTime != dateTime || m_weatherIcon != weatherIcon || m_weatherDescription != weatherDescription || m_temperatureMin != temperatureMin || m_temperatureMax != temperatureMax || m_windSpeed != windSpeed || m_windGusts != windGusts || m_windDirection != windDirection) {
@@ -273,10 +273,11 @@ void WeatherData::setWindDirection(const int& value)
     }
 }
 
-void WeatherData::getWeatherByDateTime(int dateTime)
+void WeatherData::getWeatherByDateTime(const QString& cityName, int dateTime)
 {
     QSqlQuery query(dbAdapter::instance().getDatabase());
-    query.prepare("SELECT * FROM weather WHERE dateTime=:dateTime");
+    query.prepare("SELECT * FROM weather WHERE cityName=:cityName AND dateTime=:dateTime");
+    query.bindValue(":cityName", cityName);
     query.bindValue(":dateTime", dateTime);
 
     bool ok = query.exec();

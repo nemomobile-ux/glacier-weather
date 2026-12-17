@@ -31,6 +31,17 @@ Page {
             anchors.centerIn: parent
         }
 
+        Label {
+            width: parent.width - 2 * Theme.itemSpacingLarge
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: spinner.bottom
+            anchors.topMargin: Theme.itemSpacingLarge
+            visible: weatherModel.city === ""
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: qsTr("Waiting for the position. You can also choose a place.")
+        }
+
         Column {
             spacing: Theme.itemSpacingExtraSmall
             visible: weatherModel.hasValidWeather
@@ -59,7 +70,7 @@ Page {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        settings.selectedCity = (settings.selectedCity + 1) % settings.places.count
+                        settings.selectNextPlace()
                     }
                 }
             }
@@ -99,49 +110,20 @@ Page {
                 property real iconWidth: iconRow.width / 4 - 10
                 property real iconHeight: iconRow.height * 0.75
 
-                ForecastIcon {
-                    id: forecast1
-                    width: iconRow.iconWidth
-                    height: iconRow.iconHeight
+                // The days after today
+                Repeater {
+                    model: weatherModel.hasValidWeather ? weatherModel.rowCount() - 1 : 0
+                    delegate: ForecastIcon {
+                        readonly property var day: weatherModel.hasValidWeather ? weatherModel.get(index + 1) : ({})
 
-                    timestamp: (weatherModel.hasValidWeather ? weatherModel.get(1).dateTime : "0")
-                    temperatureMin: weatherModel.hasValidWeather ? weatherModel.get(1).temperatureMin : 0
-                    temperatureMax: weatherModel.hasValidWeather ? weatherModel.get(1).temperatureMax : 0
-                    weatherIcon: (weatherModel.hasValidWeather ?
-                                      weatherModel.get(1).weatherIcon : "01d")
-                }
-                ForecastIcon {
-                    id: forecast2
-                    width: iconRow.iconWidth
-                    height: iconRow.iconHeight
+                        width: iconRow.iconWidth
+                        height: iconRow.iconHeight
 
-                    timestamp: (weatherModel.hasValidWeather ? weatherModel.get(2).dateTime : "0")
-                    temperatureMin: weatherModel.hasValidWeather ? weatherModel.get(2).temperatureMin : 0
-                    temperatureMax: weatherModel.hasValidWeather ? weatherModel.get(2).temperatureMax : 0
-                    weatherIcon: (weatherModel.hasValidWeather ?
-                                      weatherModel.get(2).weatherIcon : "01d")
-                }
-                ForecastIcon {
-                    id: forecast3
-                    width: iconRow.iconWidth
-                    height: iconRow.iconHeight
-
-                    timestamp: (weatherModel.hasValidWeather ? weatherModel.get(3).dateTime : "0")
-                    temperatureMin: weatherModel.hasValidWeather ? weatherModel.get(3).temperatureMin : 0
-                    temperatureMax: weatherModel.hasValidWeather ? weatherModel.get(3).temperatureMax : 0
-                    weatherIcon: (weatherModel.hasValidWeather ?
-                                      weatherModel.get(3).weatherIcon : "01d")
-                }
-                ForecastIcon {
-                    id: forecast4
-                    width: iconRow.iconWidth
-                    height: iconRow.iconHeight
-
-                    timestamp: (weatherModel.hasValidWeather ? weatherModel.get(4).dateTime : "0")
-                    temperatureMin: weatherModel.hasValidWeather ? weatherModel.get(4).temperatureMin : 0
-                    temperatureMax: weatherModel.hasValidWeather ? weatherModel.get(4).temperatureMax : 0
-                    weatherIcon: (weatherModel.hasValidWeather ?
-                                      weatherModel.get(4).weatherIcon : "01d")
+                        timestamp: day.dateTime || 0
+                        temperatureMin: day.temperatureMin || 0
+                        temperatureMax: day.temperatureMax || 0
+                        weatherIcon: day.weatherIcon || "01d"
+                    }
                 }
             }
         }

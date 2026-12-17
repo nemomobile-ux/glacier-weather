@@ -65,7 +65,8 @@ Item {
     property alias places: placesModel
     property alias speedUnitsOptions: speedUnitModel
     property alias temperatureUnitsOptions: temperatureUnitModel
-    property var selectedCity
+    // Empty: the current position
+    property string selectedCity
     property bool settingsReady: false
 
     signal placesModelChanged()
@@ -140,22 +141,51 @@ Item {
     }
 
     function removeCity(city) {
-        var json = settingsStorage.value("cities", "[]");
-        var citiesArray = JSON.parse(json);
-        for (var i = 0; i < citiesArray.length; i++) {
-            if(citiesArray[i] != city) {
-                placesModel.append({city: citiesArray[i], useGps: false})
+        for (let i = placesModel.count - 1; i >= 0; i--) {
+            if (!placesModel.get(i).useGps && placesModel.get(i).city === city) {
+                placesModel.remove(i)
             }
         }
-        settingsSavePlacesModel()
-        settingsLoadPlacesModel();
+        if (selectedCity === city) {
+            selectedCity = ""
+        }
+    }
+
+    // After the last place, the first one again
+    function selectNextPlace() {
+        let current = 0
+        for (let i = 0; i < placesModel.count; i++) {
+            if (isSelected(placesModel.get(i))) {
+                current = i
+            }
+        }
+        select(placesModel.get((current + 1) % placesModel.count))
+    }
+
+    function isSelected(place) {
+        return place.useGps ? selectedCity === "" : selectedCity === place.city
+    }
+
+    function select(place) {
+        selectedCity = place.useGps ? "" : place.city
+    }
+
+    function hasCity(city) {
+        for (let i = 0; i < placesModel.count; i++) {
+            if (!placesModel.get(i).useGps && placesModel.get(i).city === city) {
+                return true
+            }
+        }
+        return false
     }
 
     Component.onCompleted: {
         settingsLoadPlacesModel();
         windUnits     = settingsStorage.value("windUnits", 1)
         temperatureUnits =  parseInt(settingsStorage.value("temperatureUnits", 1))
-        selectedCity = settingsStorage.value("selectedCity", "");
+        // Older versions stored the label of the current position as a city
+        const city = settingsStorage.value("selectedCity", "")
+        selectedCity = hasCity(city) ? city : ""
         settingsReady = true;
     }
 

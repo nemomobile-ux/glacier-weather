@@ -66,7 +66,7 @@ QVariant WeatherModel::data(const QModelIndex& index, int role) const
     if (index.row() >= m_weatcherList.size())
         return QVariant();
 
-    WeatherData item(index.row());
+    const WeatherData item = m_weatcherList.at(index.row());
     switch (role) {
     case Qt::UserRole:
         return item.cityName();
@@ -118,7 +118,7 @@ QVariantMap WeatherModel::get(int row) const
 
 bool WeatherModel::hasValidWeather()
 {
-    return m_weatcherList.count() == 5;
+    return !m_weatcherList.isEmpty();
 }
 
 QString WeatherModel::niceTemperatureString(int temperatureUnits, double t)
