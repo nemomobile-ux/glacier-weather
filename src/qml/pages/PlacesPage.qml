@@ -18,6 +18,7 @@ Page {
         showBackButton: true;
         tools: [
             ToolButton {
+                objectName: "addPlaceButton"
                 iconSource: "image://theme/plus"
                 onClicked: {
                     addDialog.open()
@@ -61,6 +62,7 @@ Page {
                 color:  gpsIconMouse.pressed ? Theme.accentColor : Theme.textColor
                 MouseArea {
                     id: gpsIconMouse
+                    objectName: "positionButton"
                     anchors.fill:parent;
                     onClicked: {
                         addTextField.text = qsTr("Trying to get position ...")
@@ -96,6 +98,7 @@ Page {
         anchors.fill: parent;
         model: settingsObject.places
         delegate: ListViewItemWithActions {
+            objectName: "place" + index
             label: city;
             icon: useGps ? "image://theme/satellite" : "image://theme/map-marker-alt"
             showNext: true

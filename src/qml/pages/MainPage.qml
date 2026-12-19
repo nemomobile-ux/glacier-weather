@@ -13,6 +13,7 @@ Page {
 
         tools: [
             ToolButton {
+                objectName: "placesButton"
                 iconSource: "image://theme/map"
                 onClicked: {
                     window.pageStack.push(Qt.resolvedUrl("PlacesPage.qml"), {settingsObject: settings})
@@ -68,6 +69,7 @@ Page {
                 }
 
                 MouseArea {
+                    objectName: "nextPlaceButton"
                     anchors.fill: parent
                     onClicked: {
                         settings.selectNextPlace()
@@ -93,6 +95,7 @@ Page {
 
                 MouseArea {
                     id: bigForecastIconMouse;
+                    objectName: "refreshButton"
                     anchors.fill: parent
                     onClicked: {
                         weatherModel.loadWeatherFromAPI()
