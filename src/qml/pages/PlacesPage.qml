@@ -18,6 +18,7 @@ Page {
         showBackButton: true;
         tools: [
             ToolButton {
+                id: addPlaceButton
                 iconSource: "image://theme/plus"
                 onClicked: {
                     addDialog.open()
@@ -93,9 +94,11 @@ Page {
     }
 
     ListView {
+        id: placesList
         anchors.fill: parent;
         model: settingsObject.places
         delegate: ListViewItemWithActions {
+            id: placeItem
             label: city;
             icon: useGps ? "image://theme/satellite" : "image://theme/map-marker-alt"
             showNext: true

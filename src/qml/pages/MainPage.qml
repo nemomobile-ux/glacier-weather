@@ -13,6 +13,7 @@ Page {
 
         tools: [
             ToolButton {
+                id: placesButton
                 iconSource: "image://theme/map"
                 onClicked: {
                     window.pageStack.push(Qt.resolvedUrl("PlacesPage.qml"), {settingsObject: settings})
@@ -68,6 +69,7 @@ Page {
                 }
 
                 MouseArea {
+                    id: placeNameMouse
                     anchors.fill: parent
                     onClicked: {
                         settings.selectNextPlace()

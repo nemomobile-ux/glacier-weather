@@ -23,6 +23,8 @@ add_subdirectory(lib)
 
 option(BUILD_TESTS "Build the tests" OFF)
 if(BUILD_TESTS)
+	# GLACIER_TEST_STEPS of the ui_steps test
+	find_package(Glacier 1.2.13 COMPONENTS App REQUIRED)
 	enable_testing()
 	add_subdirectory(tests)
 endif()
