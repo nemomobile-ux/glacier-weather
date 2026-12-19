@@ -20,6 +20,31 @@ Page {
                 }
             }
         ]
+        // The units, in the drawer that a tap on the header opens
+        drawerLevels: [
+            Item {
+                width: temperatureUnits.width + 2 * Theme.itemSpacingMedium
+                height: Theme.itemHeightLarge
+                ButtonRow {
+                    id: temperatureUnits
+                    anchors.centerIn: parent
+                    currentIndex: settings.temperatureUnits
+                    model: settings.temperatureUnitsOptions
+                    onCurrentIndexChanged: settings.temperatureUnits = currentIndex
+                }
+            },
+            Item {
+                width: windUnits.width + 2 * Theme.itemSpacingMedium
+                height: Theme.itemHeightLarge
+                ButtonRow {
+                    id: windUnits
+                    anchors.centerIn: parent
+                    currentIndex: settings.windUnits
+                    model: settings.speedUnitsOptions
+                    onCurrentIndexChanged: settings.windUnits = currentIndex
+                }
+            }
+        ]
     }
 
     Item {
