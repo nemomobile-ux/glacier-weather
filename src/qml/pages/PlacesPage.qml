@@ -64,10 +64,10 @@ Page {
                     id: gpsIconMouse
                     anchors.fill:parent;
                     onClicked: {
-                        addTextField.text = qsTr("Trying to get position ...")
-                        placesModel.update();
+                        addTextField.text = ""
+                        addTextField.placeholderText = qsTr("Trying to get position ...")
+                        placesModel.searchByLocation()
                         addTextField.forceActiveFocus()
-
                     }
                 }
             }
@@ -87,10 +87,11 @@ Page {
 
     }
 
-    Binding {
-        target: addTextField
-        property: "text"
-        value: placesModel.city
+    Connections {
+        target: placesModel
+        function onGeoCityReady(city) {
+            addTextField.text = city
+        }
     }
 
     ListView {

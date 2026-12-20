@@ -62,12 +62,21 @@ click addPlaceButton
 waitfor __window.activeFocusItem && __window.activeFocusItem.text === ""
 wait 500
 shot 07-portrait-add-dialog-empty
+
+# The position button asks for the city of the current position; the test has no position source
+click gpsIconMouse
+click addTextField
+waitfor __window.activeFocusItem && __window.activeFocusItem.text !== undefined
+expect __window.activeFocusItem.text === ""
+expect __window.activeFocusItem.placeholderText === "Trying to get position ..."
+wait 500
+shot 08-portrait-add-dialog-position
 type Viennx
 key Backspace
 type a
 expect __window.activeFocusItem.text === "Vienna"
 wait 500
-shot 08-portrait-add-dialog-vienna
+shot 09-portrait-add-dialog-vienna
 # Cancel, the left button at the bottom of the window
 tap 180 1408
 wait 500
@@ -83,14 +92,14 @@ key Return
 waitfor settings.places.count === 4
 expect settings.places.get(0).city === "Vienna" && settings.selectedCity === "Vienna"
 wait 500
-shot 09-portrait-places-with-vienna
+shot 10-portrait-places-with-vienna
 
 # Vienna has no stored forecast: the main page waits for one
 js window.pageStack.pop()
 waitfor window.pageStack.depth === 1 && !window.pageStack.busy
 waitfor weatherModel.city === "Vienna" && !weatherModel.hasValidWeather
 wait 500
-shot 10-portrait-no-forecast
+shot 11-portrait-no-forecast
 
 # Landscape: the main page, the places page and the add dialog
 js settings.selectedCity = "Brno"
@@ -98,16 +107,16 @@ waitfor weatherModel.hasValidWeather && weatherModel.city === "Brno"
 js __window.width = 1280
 js __window.height = 800
 wait 1000
-shot 11-landscape-brno
+shot 12-landscape-brno
 click placesButton
 waitfor window.pageStack.depth === 2 && !window.pageStack.busy
 wait 500
-shot 12-landscape-places
+shot 13-landscape-places
 click addPlaceButton
 waitfor __window.activeFocusItem && __window.activeFocusItem.text === ""
 type Paris
 wait 500
-shot 13-landscape-add-dialog
+shot 14-landscape-add-dialog
 # Cancel, the left button at the bottom of the window
 tap 320 768
 wait 500
@@ -120,4 +129,4 @@ js settings.places.remove(0)
 js settings.places.remove(0)
 expect settings.places.count === 1 && settings.places.get(0).useGps
 wait 500
-shot 14-landscape-places-only-position
+shot 15-landscape-places-only-position
