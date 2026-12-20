@@ -1,0 +1,123 @@
+# glacier-weather: the forecast of the saved places, switching places, the units, the places page with the add
+# dialog, and the states without a forecast and without a position, in portrait (720x1440) and landscape (1280x800).
+# ui_steps_data stores the places Brno (selected) and Prague with a forecast of five days. The test has no network:
+# the requests for a new forecast fail, and Vienna, added by the steps, stays without a forecast.
+js __window.width = 720
+js __window.height = 1440
+waitfor weatherModel.hasValidWeather && weatherModel.city === "Brno"
+expect weatherModel.rowCount() === 5
+wait 1000
+shot 01-portrait-brno
+
+# A tap on the name of the place shows the next place: Prague, then the current position. Without a position
+# the page has no place name to tap: the places page selects Brno again.
+click placeNameMouse
+waitfor weatherModel.hasValidWeather && weatherModel.city === "Prague"
+wait 500
+shot 02-portrait-prague
+click placeNameMouse
+waitfor settings.selectedCity === "" && weatherModel.city === "" && !weatherModel.hasValidWeather
+wait 500
+shot 03-portrait-waiting-for-position
+click placesButton
+waitfor window.pageStack.depth === 2 && !window.pageStack.busy
+# click takes the first row of the list
+click placeItem
+waitfor window.pageStack.depth === 1 && !window.pageStack.busy
+waitfor weatherModel.hasValidWeather && weatherModel.city === "Brno"
+
+# A tap on the forecast asks for a new one; without a network the stored one stays
+click bigForecastIconMouse
+wait 500
+expect weatherModel.hasValidWeather && weatherModel.city === "Brno"
+
+# The units of the temperature and the wind speed: Fahrenheit and km/h, kelvin and mph, then Celsius and m/s again.
+# The app has no page for them; they come from its settings.
+js settings.temperatureUnits = 2
+js settings.windUnits = 2
+wait 500
+shot 04-portrait-fahrenheit-kmh
+js settings.temperatureUnits = 0
+js settings.windUnits = 0
+wait 500
+shot 05-portrait-kelvin-mph
+js settings.temperatureUnits = 1
+js settings.windUnits = 1
+
+# The places page: the saved places and the current position; a tap on a place selects it and goes back
+click placesButton
+waitfor window.pageStack.depth === 2 && !window.pageStack.busy
+expect settings.places.count === 3
+wait 500
+shot 06-portrait-places
+# The second row: click finds only the first row of a list, so the steps click this one through the view
+js __steps.item("placesList").itemAtIndex(1).clicked()
+waitfor window.pageStack.depth === 1 && !window.pageStack.busy
+waitfor weatherModel.hasValidWeather && weatherModel.city === "Prague"
+
+# The add dialog: Cancel keeps the places as they are
+click placesButton
+waitfor window.pageStack.depth === 2 && !window.pageStack.busy
+click addPlaceButton
+waitfor __window.activeFocusItem && __window.activeFocusItem.text === ""
+wait 500
+shot 07-portrait-add-dialog-empty
+type Viennx
+key Backspace
+type a
+expect __window.activeFocusItem.text === "Vienna"
+wait 500
+shot 08-portrait-add-dialog-vienna
+# Cancel, the left button at the bottom of the window
+tap 180 1408
+wait 500
+expect settings.places.count === 3 && settings.selectedCity === "Prague"
+
+# Return in the dialog adds the place at the top and selects it. The dialog shows the text of the last time again:
+# the steps clear it.
+click addPlaceButton
+waitfor __window.activeFocusItem && __window.activeFocusItem.text === "Vienna"
+js __window.activeFocusItem.text = ""
+type Vienna
+key Return
+waitfor settings.places.count === 4
+expect settings.places.get(0).city === "Vienna" && settings.selectedCity === "Vienna"
+wait 500
+shot 09-portrait-places-with-vienna
+
+# Vienna has no stored forecast: the main page waits for one
+js window.pageStack.pop()
+waitfor window.pageStack.depth === 1 && !window.pageStack.busy
+waitfor weatherModel.city === "Vienna" && !weatherModel.hasValidWeather
+wait 500
+shot 10-portrait-no-forecast
+
+# Landscape: the main page, the places page and the add dialog
+js settings.selectedCity = "Brno"
+waitfor weatherModel.hasValidWeather && weatherModel.city === "Brno"
+js __window.width = 1280
+js __window.height = 800
+wait 1000
+shot 11-landscape-brno
+click placesButton
+waitfor window.pageStack.depth === 2 && !window.pageStack.busy
+wait 500
+shot 12-landscape-places
+click addPlaceButton
+waitfor __window.activeFocusItem && __window.activeFocusItem.text === ""
+type Paris
+wait 500
+shot 13-landscape-add-dialog
+# Cancel, the left button at the bottom of the window
+tap 320 768
+wait 500
+expect settings.places.count === 4
+
+# The places without the saved ones: only the current position stays. The trash button of a place shows after a
+# long press, which the steps cannot do, so they remove the places as the trash button does.
+js settings.places.remove(0)
+js settings.places.remove(0)
+js settings.places.remove(0)
+expect settings.places.count === 1 && settings.places.get(0).useGps
+wait 500
+shot 14-landscape-places-only-position

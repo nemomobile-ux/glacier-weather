@@ -10,8 +10,11 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: glacier-weather
-      # Only the tests need these: Qt Quick Test with its QML modules, Nemo.Controls, and the SQLite driver
-      extra-packages: cmake(Qt6QuickTest) qt6-declarative-imports qtquickcontrols-nemo qt6-sql-sqlite
+      # Only the tests need these: Qt Quick Test with its QML modules, Nemo.Controls, the SQLite driver, and the font
+      # and the icons of the theme for the screenshots of ui_steps
+      extra-packages: >-
+        cmake(Qt6QuickTest) qt6-declarative-imports qtquickcontrols-nemo qt6-sql-sqlite
+        google-opensans-fonts nemo-theme-glacier
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build
