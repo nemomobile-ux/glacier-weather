@@ -53,6 +53,8 @@ Page {
 
         Spinner {
             id: spinner
+            width: Theme.itemHeightHuge
+            height: Theme.itemHeightHuge
             enabled: !weatherModel.hasValidWeather
             anchors.centerIn: parent
         }

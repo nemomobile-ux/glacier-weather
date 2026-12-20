@@ -17,6 +17,8 @@ wait 500
 shot 02-portrait-prague
 click placeNameMouse
 waitfor settings.selectedCity === "" && weatherModel.city === "" && !weatherModel.hasValidWeather
+# The spinner shows that the app waits: click finds only a visible item with a size
+click spinner
 wait 500
 shot 03-portrait-waiting-for-position
 click placesButton
@@ -108,7 +110,8 @@ shot 10-portrait-places-with-vienna
 js window.pageStack.pop()
 waitfor window.pageStack.depth === 1 && !window.pageStack.busy
 waitfor weatherModel.city === "Vienna" && !weatherModel.hasValidWeather
-wait 500
+click spinner
+wait 1000
 shot 11-portrait-no-forecast
 
 # Landscape: the main page, the places page and the add dialog
