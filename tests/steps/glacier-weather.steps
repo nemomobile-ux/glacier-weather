@@ -95,10 +95,13 @@ wait 500
 expect settings.places.count === 3 && settings.selectedCity === "Prague"
 
 # Return in the dialog adds the place at the top and selects it. The dialog shows the text of the last time again:
-# the steps clear it.
+# the steps clear it. The placeholder is the usual one again, not the one of the position search.
 click addPlaceButton
 waitfor __window.activeFocusItem && __window.activeFocusItem.text === "Vienna"
 js __window.activeFocusItem.text = ""
+wait 500
+shot 09-portrait-add-dialog-again
+expect __window.activeFocusItem.placeholderText === "Enter name of city"
 type Vienna
 key Return
 waitfor settings.places.count === 4
