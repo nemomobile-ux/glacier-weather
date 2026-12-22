@@ -21,6 +21,8 @@ Page {
                 id: addPlaceButton
                 iconSource: "image://theme/plus"
                 onClicked: {
+                    // The position search of the last time is over
+                    addTextField.placeholderText = qsTr("Enter name of city")
                     addDialog.open()
                     addTextField.forceActiveFocus()
                 }
