@@ -47,6 +47,19 @@ TestCase {
         compare(settings.selectedCity, "Brno")
     }
 
+    // The units chosen in the drawer of the main page stay for the next start
+    function test_unitsAreStored() {
+        const settings = create(["Brno"], "Brno")
+        compare(settings.temperatureUnits, 1)
+        settings.temperatureUnits = 2
+        settings.windUnits = 3
+        compare(Stored.values.temperatureUnits, 2)
+        compare(Stored.values.windUnits, 3)
+        const nextStart = createTemporaryObject(settingsComponent, testCase)
+        compare(nextStart.temperatureUnits, 2)
+        compare(nextStart.windUnits, 3)
+    }
+
     // The server doesn't know the city
     function test_removeCity() {
         const settings = create(["Brno", "Pragge", "Plzen"], "Pragge")

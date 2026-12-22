@@ -12,6 +12,14 @@ Page {
         title: qsTr("Weather")
 
         tools: [
+            // Opens the drawer with the units, which a tap on the header opens too
+            ToolButton {
+                id: unitsButton
+                iconSource: "image://theme/thermometer-half"
+                active: window.isUiPortrait ? window.header.y !== window.header.closedY
+                                            : window.header.x !== window.header.closedX
+                onClicked: window.header.slideDrawerTo(active ? window.header.closedCoord : 0)
+            },
             ToolButton {
                 id: placesButton
                 iconSource: "image://theme/map"

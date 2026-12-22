@@ -33,10 +33,11 @@ click bigForecastIconMouse
 wait 500
 expect weatherModel.hasValidWeather && weatherModel.city === "Brno"
 
-# The units of the temperature and the wind speed, in the drawer that a tap on the header opens: Fahrenheit and
-# km/h, kelvin and mph, then Celsius and m/s again. Both rows of the drawer name their buttons button0, button1, ...;
-# click finds those of the first row, the temperature, so the wind units are set as the second row would.
-tap 360 30
+# The units of the temperature and the wind speed, in the drawer that the thermometer button of the header opens:
+# Fahrenheit and km/h, kelvin and mph, then Celsius and m/s again. Both rows of the drawer name their buttons
+# button0, button1, ...; click finds those of the first row, the temperature, so the wind units are set as the
+# second row would.
+click unitsButton
 waitfor window.header.y === 0
 click button2
 expect settings.temperatureUnits === 2
@@ -51,9 +52,9 @@ shot 05-portrait-kelvin-mph
 click button1
 expect settings.temperatureUnits === 1
 js settings.windUnits = 1
-# A tap on the header, below the drawer now, closes the drawer
-tap 360 160
-waitfor window.header.y < 0
+# The button, below the drawer now, closes the drawer
+click unitsButton
+waitfor window.header.y === window.header.closedY
 wait 500
 
 # The places page: the saved places and the current position; a tap on a place selects it and goes back
@@ -124,6 +125,13 @@ js __window.width = 1280
 js __window.height = 800
 wait 1000
 shot 12-landscape-brno
+# The units button in landscape: the drawer opens from the left
+click unitsButton
+waitfor window.header.x === 0
+wait 500
+shot 12-landscape-units
+click unitsButton
+waitfor window.header.x === window.header.closedX
 click placesButton
 waitfor window.pageStack.depth === 2 && !window.pageStack.busy
 wait 500
