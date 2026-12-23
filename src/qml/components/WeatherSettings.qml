@@ -74,7 +74,7 @@ Item {
     ListModel {
         id: speedUnitModel
         ListElement { name: qsTr("Miles"); shortname: qsTr("Mph"); }
-        ListElement { name: qsTr("Meters per seconds"); shortname: qsTr("m/s"); }
+        ListElement { name: qsTr("Meters per second"); shortname: qsTr("m/s"); }
         ListElement { name: qsTr("Kilometers per hour"); shortname: qsTr("km/h"); }
         ListElement { name: qsTr("Knots"); shortname: qsTr("kt"); }
     }
