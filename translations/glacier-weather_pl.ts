@@ -87,7 +87,7 @@
     <message>
         <location filename="../src/qml/components/WeatherSettings.qml" line="77"/>
         <location filename="../src/qml/components/WeatherSettings.qml" line="77"/>
-        <source>Meters per seconds</source>
+        <source>Meters per second</source>
         <translation>Metry na sekundę</translation>
     </message>
     <message>

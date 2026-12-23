@@ -36,6 +36,12 @@ TestCase {
         compare(create(["Brno"], "Current position").selectedCity, "")
     }
 
+    function test_speedUnitNames() {
+        const settings = create(["Brno"], "Brno")
+        compare(settings.speedUnitsOptions.get(1).name, "Meters per second")
+        compare(settings.speedUnitsOptions.get(1).shortname, "m/s")
+    }
+
     function test_selectPlaces() {
         const settings = create(["Brno", "Prague"], "Brno")
         settings.selectNextPlace()
