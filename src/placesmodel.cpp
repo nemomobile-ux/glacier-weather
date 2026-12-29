@@ -63,7 +63,7 @@ PlacesModel::PlacesModel(QObject* parent)
     src = QGeoPositionInfoSource::createDefaultSource(this);
     if (src) {
         connect(src, SIGNAL(positionUpdated(QGeoPositionInfo)), this, SLOT(positionUpdated(QGeoPositionInfo)));
-        connect(src, SIGNAL(error(QGeoPositionInfoSource::Error)), this, SLOT(positionError(QGeoPositionInfoSource::Error)));
+        connect(src, &QGeoPositionInfoSource::errorOccurred, this, &PlacesModel::positionError);
     }
 
     connect(this, &PlacesModel::searchStringChanged, this, &PlacesModel::loadPlaces);
@@ -202,6 +202,7 @@ void PlacesModel::positionError(QGeoPositionInfoSource::Error e)
     // cleanup insufficient QGeoPositionInfoSource instance
     src->stopUpdates();
     src->deleteLater();
+    src = nullptr;
 }
 
 void PlacesModel::formatListFromNameSearch(QList<WeatherAPI::Place> places)
