@@ -199,10 +199,7 @@ void PlacesModel::positionError(QGeoPositionInfoSource::Error e)
 {
     Q_UNUSED(e);
     qWarning() << "Position source error. Falling back to simulation mode.";
-    // cleanup insufficient QGeoPositionInfoSource instance
     src->stopUpdates();
-    src->deleteLater();
-    src = nullptr;
 }
 
 void PlacesModel::formatListFromNameSearch(QList<WeatherAPI::Place> places)

@@ -1,6 +1,6 @@
 #include <QGeoPositionInfoSourceFactory>
 
-// A position source without a position: startUpdates() fails as a source without permission does
+// A position source whose first startUpdates() times out; the next one delivers a position
 class FailingPositionSource : public QGeoPositionInfoSource {
     Q_OBJECT
 
@@ -17,14 +17,25 @@ public:
     }
     PositioningMethods supportedPositioningMethods() const override { return AllPositioningMethods; }
     int minimumUpdateInterval() const override { return 1000; }
-    Error error() const override { return AccessError; }
-    void startUpdates() override { emit errorOccurred(AccessError); }
+    Error error() const override { return NoError; }
+    void startUpdates() override
+    {
+        if (m_firstStart) {
+            m_firstStart = false;
+            emit errorOccurred(UpdateTimeoutError);
+            return;
+        }
+        emit positionUpdated(QGeoPositionInfo(QGeoCoordinate(49.2, 16.6), QDateTime::currentDateTime()));
+    }
     void stopUpdates() override { }
     void requestUpdate(int timeout = 0) override
     {
         Q_UNUSED(timeout);
-        emit errorOccurred(AccessError);
+        emit errorOccurred(UpdateTimeoutError);
     }
+
+private:
+    bool m_firstStart = true;
 };
 
 class FailingPositionSourceFactory : public QObject, public QGeoPositionInfoSourceFactory {
