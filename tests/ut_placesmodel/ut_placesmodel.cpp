@@ -19,7 +19,7 @@ private slots:
         QCoreApplication::addLibraryPath(PLUGIN_DIR);
     }
 
-    // The model handles the error of the source, and a second search after the error does not use the deleted source
+    // The model handles the error of the source, and a second search after a timeout uses the source again
     void positionError()
     {
         QTest::failOnWarning(QRegularExpression("No such signal"));
@@ -27,8 +27,9 @@ private slots:
         QTest::ignoreMessage(QtWarningMsg, "Position source error. Falling back to simulation mode.");
         model.searchByLocation();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-        model.searchByLocation();
         QVERIFY(!model.useLocation());
+        model.searchByLocation();
+        QVERIFY(model.useLocation());
     }
 };
 
