@@ -32,8 +32,10 @@
 #ifndef OPENWEATHERAPI_H
 #define OPENWEATHERAPI_H
 
+#include <QtCore/QLocale>
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtCore/QUrl>
 #include <QtNetwork/QNetworkReply>
 #include <QtQml/QQmlListProperty>
 
@@ -59,6 +61,9 @@ public:
     void setWindUnits(int& value);
 
     void searchCityByCoord(const QGeoCoordinate coord);
+
+    QUrl forecastUrl(const QString& city, const QLocale& locale) const;
+    QUrl cityByCoordUrl(const QGeoCoordinate& coord) const;
 
 public slots:
     void refreshWeather(const QString& city);

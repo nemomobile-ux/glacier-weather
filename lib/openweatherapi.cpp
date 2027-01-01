@@ -33,6 +33,7 @@
 #include "weatherdata.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -44,6 +45,30 @@
 /*
  *This application uses http://openweathermap.org/api
  **/
+
+// OpenWeather language codes that differ from the language of the locale, from the list "Multilingual support" in
+// https://openweathermap.org/forecast16. Other languages use the language of the locale, e.g. "de" for de_DE.
+static const QHash<QString, QString> openWeatherLanguages = {
+    { "C", "en" },
+    { "cs", "cz" },
+    { "ko", "kr" },
+    { "lv", "la" },
+    { "nb", "no" },
+    { "nn", "no" },
+    { "pt_BR", "pt_br" },
+    { "zh_CN", "zh_cn" },
+    { "zh_TW", "zh_tw" },
+};
+
+static QString openWeatherLanguage(const QLocale& locale)
+{
+    const QString name = locale.name(); // e.g. "cs_CZ"
+    if (openWeatherLanguages.contains(name)) {
+        return openWeatherLanguages.value(name);
+    }
+    const QString language = name.section('_', 0, 0);
+    return openWeatherLanguages.value(language, language);
+}
 
 OpenWeatherAPI::OpenWeatherAPI(QObject* parent)
     : QObject(parent)
@@ -69,19 +94,25 @@ void OpenWeatherAPI::refreshWeather(const QString& city)
     }
     qDebug() << "refreshing weather";
 
-    QUrl url("http://api.openweathermap.org/data/2.5/forecast/daily");
+    QNetworkReply* rep = m_nam->get(QNetworkRequest(forecastUrl(city, QLocale())));
+    // connect up the signal right away
+    connect(rep, &QNetworkReply::finished,
+        this, [this, rep, city]() { handleForecastNetworkData(rep, city); });
+}
+
+QUrl OpenWeatherAPI::forecastUrl(const QString& city, const QLocale& locale) const
+{
+    QUrl url("https://api.openweathermap.org/data/2.5/forecast/daily");
     QUrlQuery query;
 
     query.addQueryItem("q", city);
     query.addQueryItem("mode", "json");
     query.addQueryItem("cnt", "5");
+    // The description of the weather in the language of the phone
+    query.addQueryItem("lang", openWeatherLanguage(locale));
     query.addQueryItem("APPID", m_appIdent);
     url.setQuery(query);
-
-    QNetworkReply* rep = m_nam->get(QNetworkRequest(url));
-    // connect up the signal right away
-    connect(rep, &QNetworkReply::finished,
-        this, [this, rep, city]() { handleForecastNetworkData(rep, city); });
+    return url;
 }
 
 void OpenWeatherAPI::handleForecastNetworkData(QNetworkReply* networkReply, QString forecastCityName)
@@ -185,21 +216,26 @@ void OpenWeatherAPI::searchCityByCoord(QGeoCoordinate coord)
 {
     qDebug() << "requested query of city";
 
+    qDebug() << "submitting request";
+
+    QNetworkReply* rep = m_nam->get(QNetworkRequest(cityByCoordUrl(coord)));
+    // connect up the signal right away
+    connect(rep, &QNetworkReply::finished,
+        this, [this, rep]() { handleGeoNetworkData(rep); });
+}
+
+QUrl OpenWeatherAPI::cityByCoordUrl(const QGeoCoordinate& coord) const
+{
     QString latitude, longitude;
     longitude.setNum(coord.longitude());
     latitude.setNum(coord.latitude());
 
-    QUrl url("http://api.openweathermap.org/geo/1.0/reverse");
+    QUrl url("https://api.openweathermap.org/geo/1.0/reverse");
     QUrlQuery query;
     query.addQueryItem("lat", latitude);
     query.addQueryItem("lon", longitude);
     query.addQueryItem("mode", "json");
     query.addQueryItem("APPID", m_appIdent);
     url.setQuery(query);
-    qDebug() << "submitting request";
-
-    QNetworkReply* rep = m_nam->get(QNetworkRequest(url));
-    // connect up the signal right away
-    connect(rep, &QNetworkReply::finished,
-        this, [this, rep]() { handleGeoNetworkData(rep); });
+    return url;
 }
