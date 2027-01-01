@@ -74,6 +74,11 @@ click addPlaceButton
 waitfor __window.activeFocusItem && __window.activeFocusItem.text === ""
 wait 500
 shot 07-portrait-add-dialog-empty
+# The dialog covers the page: an opaque background of the dialog lies over the first place, the heading has the
+# usual dialog size and the icon shows
+expect (function (d, r) { const p = r.mapToItem(d, r.width / 2, r.height / 2); return Array.prototype.some.call(d.children, c => c.color !== undefined && c.opacity === 1 && c.contains(c.mapFromItem(d, p.x, p.y))) })(__steps.item("addDialog"), __steps.item("placeItem"))
+expect (function f(i) { return i.text === "Add place" && i.font.pixelSize >= Theme.fontSizeSmall || Array.prototype.some.call(i.children, f) })(__steps.item("addDialog"))
+expect __steps.item("dialogIcon") !== null && __steps.item("dialogIcon").status === Image.Ready
 
 # The position button asks for the city of the current position; the test has no position source
 click gpsIconMouse
