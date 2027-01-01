@@ -39,8 +39,9 @@ Page {
 
     CustomDialog {
         id: addDialog
-        //        inline: false;
+        inline: false
         icon: "image://theme/map-marked"
+        iconColorized: true
         headingText: qsTr("Add place")
         visible: false;
         acceptText: qsTr("Ok")
